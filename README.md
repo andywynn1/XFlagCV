@@ -16,7 +16,7 @@
 
 <br />
 
-[Overview](#overview) | [Architecture](#architecture) | [Project Structure](#project-structure) | [Methodology](#methodology) | [Evaluation](#evaluation) | [Results](#results) | [Limitations](#limitations) | [Installation](#installation) | [Usage](#usage) | [Future Work](#future-work) | [References](#references) | [Citation](#citation)
+[Overview](#overview) | [Architecture](#architecture) | [Project Structure](#project-structure) | [Methodology](#methodology) | [Evaluation](#evaluation) | [Stitching experiments](#stitching-experiments) | [Results](#results) | [Limitations](#limitations) | [Installation](#installation) | [Usage](#usage) | [Future Work](#future-work) | [References](#references) | [Citation](#citation)
 
 </div>
 
@@ -80,12 +80,20 @@ XFlagCV/
 ├── 📁 weights/
 │   └── best.pt                 # trained YOLO11 detection model
 ├── 📁 src/
-│   ├── team_assigner.py        # pre-snap SigLIP-based team classification
-│   ├── track_stitcher.py       # post tracking identity recovery
-│   ├── render.py               # draws + saves the annotated output video
-│   └── pipeline.py             # pipeline entry point
+│   ├── pipeline.py             # run_perception, run_stitching, cache save/load
+│   ├── TeamAssigner.py         # pre-snap SigLIP-based team classification
+│   ├── TrackSplitter.py        # splits tracks where the team vote flips
+│   ├── TrackStitcher.py        # greedy / Hungarian / flow / CP-SAT stitching
+│   ├── CameraMotion.py         # per-frame affine camera compensation
+│   ├── Eval.py                 # label loading and identity metrics
+│   ├── Viewer.py               # timelines and labeled preview videos
+│   ├── prepare_clip.py         # caches detection, tracking and teams per clip
+│   ├── run_experiments.py      # runs every stitching configuration
+│   └── render.py               # draws + saves the annotated output video
 ├── 📁 assets/
 │   └── (photos/gifs etc)
+├── 📄 experiments.ipynb        # step-by-step notebook for the experiments
+├── 📄 results.csv              # output of run_experiments.py (4 labeled clips)
 └── 📄 README.md
 ```
 
@@ -104,14 +112,14 @@ Player detection uses a custom-trained YOLO11 model rather than a generic pretra
 Frame-to-frame player tracking uses **BoT-SORT**. This choice comes from published research ([Otsubo et al., 2025](#references)) where researchers benchmarked seven trackers and found BoT-SORT achieved the best scores both before and after fine-tuning.
 
 ### Team Assignment
-*Located in `src/team_assigner.py`*
+*Located in `src/TeamAssigner.py` and `src/TrackSplitter.py`*
 
 `TeamAssigner` fits once, on a single clean pre-snap frame, and locks each track's team permanently. Team color is extracted using **SigLIP embeddings, reduced with UMAP, and clustered with KMeans** (via `roboflow/sports`) instead of raw pixel color averaging.
 
 ### Track Stitching
-*Located in `src/track_stitcher.py`*
+*Located in `src/TrackStitcher.py`*
 
-Like all current trackers, BoT-SORT does not preserve player identity through heavy contact; a tracked player can lose their ID mid-collision and be reassigned a new one on reappearance. `TrackStitcher` is a custom post-processing layer designed to detect these breaks and merge them back together.
+Like all current trackers, BoT-SORT does not preserve player identity through heavy contact; a tracked player can lose their ID mid-collision and be reassigned a new one on reappearance. `TrackStitcher` is a post-processing layer that detects these breaks and merges the pieces back together. It offers four solvers over one link cost: greedy, Hungarian, min-cost flow, and CP-SAT with a per-team concurrency rule. An optional camera-motion step (`src/CameraMotion.py`) maps positions into the frame-0 coordinate system. See [Stitching experiments](#stitching-experiments).
 
 ---
 
@@ -128,11 +136,8 @@ Trained on hand-annotated drone footage (Roboflow), final model: `weights/best.p
 
 | Metric | Score |
 |---|---|
-| mAP@50 | 93.2% |
-| mAP@50-95 | 65.0% |
-| Precision | 94.2% |
-| Recall | 85.9% |
-| F1 | 89.8% |
+| mAP@50 | 93.3% |
+| mAP@50-95 | 65.4% |
 
 <p align="center">
   <img src="./assets/v6results.png" alt="flag football computer vision player detection training results" width="50%" /><br>
@@ -141,7 +146,42 @@ Trained on hand-annotated drone footage (Roboflow), final model: `weights/best.p
 
 ### Performance Metrics (Team Assignment)
 
-*To be tested.*
+Team assignment is not scored on its own. Its effect shows up in the stitching experiments below, where a wrong team label blocks a correct link or allows a wrong one.
+
+---
+
+## Stitching experiments
+
+Course project for CSCI 4511W (Introduction to Artificial Intelligence), University of Minnesota. The question is whether global formulations (Hungarian, min-cost flow, CP-SAT) repair broken player identities better than greedy matching, and whether camera compensation changes the link decisions. The write-up is the final report; this section gives the numbers and how to rerun them.
+
+**Setup.** Four labeled clips of ten players each (clips 1 and 2 from two different games held out, clips 3 and 4 from a third game). Ground truth maps each tracker ID to a player by frame range. Metrics: IDF1, identity switches, IDs per player, merged IDs.
+
+| Method | IDF1 (mean of 4 clips) | ID switches | IDs per player | Merged IDs |
+|---|---|---|---|---|
+| Raw BoT-SORT | 0.737 | 12.8 | 2.12 | 0.75 |
+| Greedy, Hungarian, flow (identical) | 0.829 | 9.2 | 1.62 | 3.00 |
+| CP-SAT, 5 per team | 0.798 | 10.2 | 1.83 | 1.00 |
+| CP-SAT, 6 per team | 0.834 | 9.0 | 1.65 | 1.75 |
+| Hungarian, no team filter | 0.826 | 7.5 | 1.52 | 4.00 |
+
+**Findings.**
+- Stitching raises mean IDF1 from 0.737 to 0.829.
+- Greedy, Hungarian, and flow choose identical links, because each fragment has at most three feasible successors.
+- The CP-SAT concurrency rule depends on team label quality. A bound of 5 is correct for the sport but hurts when the team assigner counts a referee as a player. Bound 6 was picked after seeing results, so its score is optimistic.
+- Camera compensation leaves IDF1 unchanged on all clips.
+
+All numbers are in `results.csv`.
+
+**Rerun.** Put clips in `clips/`, then use `experiments.ipynb` (restart the kernel before a rerun so it loads the current code), or from the command line:
+
+```bash
+pip install ortools networkx pandas matplotlib
+python src/prepare_clip.py clips/<clip>.mp4 --name <clip> --presnap 25
+# hand-label runs/cache/<clip>_labels.json (see the notebook), then:
+python src/run_experiments.py --clips runs/cache --heldout <clip1> <clip2> --out results.csv
+```
+
+The clips and labels are not in the repository.
 
 ---
 
@@ -189,6 +229,7 @@ The clip above shows the complete pipeline running. Detection, tracking, pre-sna
 **Prerequisites:**
 
 - Python 3.9+
+- OR-Tools and NetworkX (stitching solvers)
 - PyTorch
 - OpenCV Python
 - NumPy
@@ -197,7 +238,7 @@ The clip above shows the complete pipeline running. Detection, tracking, pre-sna
 
 ```bash
 # Clone repo
-git clone [https://github.com/](https://github.com/)<andywynn1>/XFlagCV.git
+git clone https://github.com/andywynn1/XFlagCV.git
 cd XFlagCV
 
 # Create and start virtual environment
@@ -205,18 +246,13 @@ python -m venv cv
 source cv/bin/activate  
 
 # Install dependencies
-pip install ultralytics opencv-python numpy scikit-learn torch
+pip install ultralytics opencv-python numpy scikit-learn torch ortools networkx pandas
 
 # Install the SigLIP-based team classifier
-pip install git+[https://github.com/roboflow/sports.git](https://github.com/roboflow/sports.git)
+pip install git+https://github.com/roboflow/sports.git
 ```
 
-The trained player detector (`best.pt`) is located in `weights/`. If Git LFS does not pull it automatically:
-
-```bash
-git lfs install
-git lfs pull
-```
+The trained player detector (`best.pt`, 5.5 MB) is in `weights/`.
 
 ---
 
@@ -271,6 +307,6 @@ This produces a fully labeled video with every player boxed, tracked with a pers
   year         = {2026},
   publisher    = {GitHub},
   journal      = {GitHub Repository},
-  howpublished = {\url{[https://github.com/](https://github.com/)<andywynn1>/XFlagCV}}
+  howpublished = {\url{https://github.com/andywynn1/XFlagCV}}
 }
 ```

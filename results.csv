@@ -1,0 +1,93 @@
+clip,split,group,config,idf1,id_switches,ids_per_player,merged_ids,players,stitched_ids,links
+4511clip1,heldout,baseline,raw,0.6056,14,2.4,1,10,23,0
+4511clip1,heldout,solvers,greedy,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,greedy+cam,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,hungarian,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,hungarian+cam,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,flow,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,flow+cam,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,solvers,cpsat,0.694,10,2.0,1,10,19,5
+4511clip1,heldout,solvers,cpsat+cam,0.694,10,2.0,1,10,19,5
+4511clip1,heldout,ablation,hungarian no team filter,0.8114,5,1.5,4,10,11,13
+4511clip1,heldout,ablation,hungarian no gap penalty,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,ablation,cpsat no concurrency rule,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_cap,cpsat cap=5 per team,0.694,10,2.0,1,10,19,5
+4511clip1,heldout,sweep_cap,cpsat cap=6 per team,0.8367,7,1.6,2,10,14,10
+4511clip1,heldout,sweep_cap,cpsat cap=7 per team,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_gap,hungarian gap=15,0.799,8,1.7,2,10,15,9
+4511clip1,heldout,sweep_gap,hungarian gap=30,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_gap,hungarian gap=45,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_gap,hungarian gap=60,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_unmatched,hungarian unmatched=0.3,0.8367,7,1.6,2,10,14,10
+4511clip1,heldout,sweep_unmatched,hungarian unmatched=0.6,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_unmatched,hungarian unmatched=0.9,0.8367,7,1.6,3,10,13,11
+4511clip1,heldout,sweep_unmatched,hungarian unmatched=1.2,0.8367,7,1.6,3,10,13,11
+4511clip2,heldout,baseline,raw,0.7159,14,2.3,1,10,22,0
+4511clip2,heldout,solvers,greedy,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,solvers,greedy+cam,0.7307,12,1.9,4,10,14,8
+4511clip2,heldout,solvers,hungarian,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,solvers,hungarian+cam,0.7307,12,1.9,4,10,14,8
+4511clip2,heldout,solvers,flow,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,solvers,flow+cam,0.7307,12,1.9,5,10,13,9
+4511clip2,heldout,solvers,cpsat,0.7784,12,2.0,1,10,19,3
+4511clip2,heldout,solvers,cpsat+cam,0.7784,12,2.0,1,10,19,3
+4511clip2,heldout,ablation,hungarian no team filter,0.7742,9,1.6,5,10,11,11
+4511clip2,heldout,ablation,hungarian no gap penalty,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,ablation,cpsat no concurrency rule,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,sweep_cap,cpsat cap=5 per team,0.7784,12,2.0,1,10,19,3
+4511clip2,heldout,sweep_cap,cpsat cap=6 per team,0.7789,10,1.7,2,10,15,7
+4511clip2,heldout,sweep_cap,cpsat cap=7 per team,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,sweep_gap,hungarian gap=15,0.7307,11,1.8,2,10,16,6
+4511clip2,heldout,sweep_gap,hungarian gap=30,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,sweep_gap,hungarian gap=45,0.7708,11,1.7,4,10,13,9
+4511clip2,heldout,sweep_gap,hungarian gap=60,0.7708,11,1.7,4,10,13,9
+4511clip2,heldout,sweep_unmatched,hungarian unmatched=0.3,0.7163,11,1.9,2,10,17,5
+4511clip2,heldout,sweep_unmatched,hungarian unmatched=0.6,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,sweep_unmatched,hungarian unmatched=0.9,0.7307,11,1.8,4,10,14,8
+4511clip2,heldout,sweep_unmatched,hungarian unmatched=1.2,0.7307,11,1.8,4,10,14,8
+4511clip3,tune,baseline,raw,0.8725,15,2.0,1,10,19,0
+4511clip3,tune,solvers,greedy,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,greedy+cam,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,hungarian,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,hungarian+cam,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,flow,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,flow+cam,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,solvers,cpsat,0.8725,15,1.9,2,10,17,3
+4511clip3,tune,solvers,cpsat+cam,0.8725,15,1.9,2,10,17,3
+4511clip3,tune,ablation,hungarian no team filter,0.9025,11,1.5,3,10,12,9
+4511clip3,tune,ablation,hungarian no gap penalty,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,ablation,cpsat no concurrency rule,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_cap,cpsat cap=5 per team,0.8725,15,1.9,2,10,17,3
+4511clip3,tune,sweep_cap,cpsat cap=6 per team,0.8725,15,1.9,2,10,17,3
+4511clip3,tune,sweep_cap,cpsat cap=7 per team,0.8725,15,1.8,3,10,15,5
+4511clip3,tune,sweep_gap,hungarian gap=15,0.8725,15,1.8,3,10,15,5
+4511clip3,tune,sweep_gap,hungarian gap=30,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_gap,hungarian gap=45,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_gap,hungarian gap=60,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_unmatched,hungarian unmatched=0.3,0.8725,15,1.9,1,10,18,1
+4511clip3,tune,sweep_unmatched,hungarian unmatched=0.6,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_unmatched,hungarian unmatched=0.9,0.8988,15,1.7,3,10,14,6
+4511clip3,tune,sweep_unmatched,hungarian unmatched=1.2,0.8988,15,1.7,3,10,14,6
+4511clip4,tune,baseline,raw,0.7522,8,1.8,0,10,18,0
+4511clip4,tune,solvers,greedy,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,greedy+cam,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,hungarian,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,hungarian+cam,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,flow,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,flow+cam,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,solvers,cpsat,0.8489,4,1.4,0,10,14,4
+4511clip4,tune,solvers,cpsat+cam,0.8489,4,1.4,0,10,14,4
+4511clip4,tune,ablation,hungarian no team filter,0.8162,5,1.5,4,10,11,7
+4511clip4,tune,ablation,hungarian no gap penalty,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,ablation,cpsat no concurrency rule,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_cap,cpsat cap=5 per team,0.8489,4,1.4,0,10,14,4
+4511clip4,tune,sweep_cap,cpsat cap=6 per team,0.8489,4,1.4,1,10,13,5
+4511clip4,tune,sweep_cap,cpsat cap=7 per team,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_gap,hungarian gap=15,0.8489,4,1.4,0,10,14,4
+4511clip4,tune,sweep_gap,hungarian gap=30,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_gap,hungarian gap=45,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_gap,hungarian gap=60,0.8489,4,1.4,2,10,12,7
+4511clip4,tune,sweep_unmatched,hungarian unmatched=0.3,0.808,6,1.6,0,10,16,2
+4511clip4,tune,sweep_unmatched,hungarian unmatched=0.6,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_unmatched,hungarian unmatched=0.9,0.8489,4,1.4,2,10,12,6
+4511clip4,tune,sweep_unmatched,hungarian unmatched=1.2,0.8489,4,1.4,2,10,12,6

@@ -1,5 +1,7 @@
 # pipeline.py
 
+import copy
+import pickle
 import time
 
 import cv2
@@ -9,6 +11,7 @@ from ultralytics import YOLO
 from TeamAssigner import TeamAssigner, color_feats
 from TrackSplitter import split_on_team_flips
 from TrackStitcher import TrackStitcher
+from CameraMotion import estimate_transforms
 
 
 def _store_crop(track_crops, track_id, crop, n_samples, rng):
@@ -44,12 +47,16 @@ def _overlap_fractions(boxes):
     return out
 
 
-def run_full_pipeline(video_path, model_path, presnap_frame_target,
-                      tracker="botsort.yaml", device="mps",
-                      max_gap_frames=30, max_dist=None,
-                      presnap_window=10, samples_per_track=8,
-                      progress_every=25, overlap_max=0.2, nms_iou=0.5,
-                      split_on_flip=True):
+def run_perception(video_path, model_path, presnap_frame_target,
+                   tracker="botsort.yaml", device="mps",
+                   presnap_window=10, samples_per_track=8,
+                   progress_every=25, overlap_max=0.2, nms_iou=0.5,
+                   split_on_flip=True):
+    """
+    Detection, tracking, team assignment and team-flip splitting. This is the
+    slow part. The result holds no models, so it can be saved with
+    save_perception() and stitched many times with run_stitching().
+    """
 
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
@@ -174,21 +181,68 @@ def run_full_pipeline(video_path, model_path, presnap_frame_target,
     no_team = sorted(t for t in all_ids if assigner.get_team(t) is None)
     print(f"      {len(no_team)} of {len(all_ids)} raw IDs have no team yet: {no_team}", flush=True)
 
-    # ---- Stitching ----
-    print("[4/4] stitching...", flush=True)
-    stitcher = TrackStitcher(max_gap_frames=max_gap_frames, max_dist=max_dist)
-    summaries = stitcher.build_summaries(track_boxes_per_frame, track_crops)
-    remap = stitcher.stitch(summaries, assigner=assigner)
-    print(f"      done. total {time.time() - t0:.1f}s", flush=True)
-
     return {
         "video_path": video_path,
         "fps": fps,
         "track_boxes_per_frame": track_boxes_per_frame,
-        "assigner": assigner,
-        "remap": remap,
-        "team_summary": assigner.summary(),
+        "assigner": assigner.freeze(),
         "presnap_frame_used": best_frame,
-        "stitch_report": stitcher.report,
         "splits": splits,
     }
+
+
+def run_stitching(perception, solver="hungarian", camera_comp=False, use_team=True,
+                  max_gap_frames=30, max_dist=None, **stitcher_kwargs):
+    """
+    Join broken tracks. Fast, so experiments call it many times on one
+    perception result. Extra keyword arguments go to TrackStitcher
+    (unmatched_cost, gap_weight, max_chains, max_per_team, ...).
+    """
+    teams = copy.deepcopy(perception["assigner"])   # stitching rewrites labels
+    transforms = None
+    if camera_comp:
+        if "transforms" not in perception:
+            t0 = time.time()
+            perception["transforms"] = estimate_transforms(perception["video_path"])
+            print(f"      camera motion estimated in {time.time() - t0:.1f}s", flush=True)
+        transforms = perception["transforms"]
+
+    stitcher = TrackStitcher(max_gap_frames=max_gap_frames, max_dist=max_dist,
+                             solver=solver, **stitcher_kwargs)
+    summaries = stitcher.build_summaries(perception["track_boxes_per_frame"],
+                                         None, transforms)
+    remap = stitcher.stitch(summaries, assigner=teams if use_team else None)
+
+    result = dict(perception)
+    result.update({
+        "assigner": teams,
+        "remap": remap,
+        "team_summary": teams.summary(),
+        "stitch_report": stitcher.report,
+    })
+    return result
+
+
+def run_full_pipeline(video_path, model_path, presnap_frame_target,
+                      solver="hungarian", camera_comp=False, **kwargs):
+    """Perception plus stitching in one call (the original entry point)."""
+    perception_keys = ("tracker", "device", "presnap_window", "samples_per_track",
+                       "progress_every", "overlap_max", "nms_iou", "split_on_flip")
+    perception_kwargs = {k: kwargs.pop(k) for k in perception_keys if k in kwargs}
+    t0 = time.time()
+    perception = run_perception(video_path, model_path, presnap_frame_target,
+                                **perception_kwargs)
+    print(f"[4/4] stitching ({solver}, camera_comp={camera_comp})...", flush=True)
+    result = run_stitching(perception, solver=solver, camera_comp=camera_comp, **kwargs)
+    print(f"      done. total {time.time() - t0:.1f}s", flush=True)
+    return result
+
+
+def save_perception(perception, path):
+    with open(path, "wb") as f:
+        pickle.dump(perception, f)
+
+
+def load_perception(path):
+    with open(path, "rb") as f:
+        return pickle.load(f)

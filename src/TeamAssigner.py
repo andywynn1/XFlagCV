@@ -270,9 +270,30 @@ class TeamAssigner:
         """Returns the team (0 or 1) or None"""
         return self.track_teams.get(track_id)
 
+    def freeze(self):
+        """Labels only, without the SigLIP model, so the result can be pickled and copied."""
+        return FrozenTeams(self.track_teams, self.locked)
+
     def summary(self):
         """debug"""
         if not self.fitted:
             return "not fitted yet"
         values, counts = np.unique(list(self.track_teams.values()), return_counts=True)
         return dict(zip(values.tolist(), counts.tolist()))
+
+
+class FrozenTeams:
+    """
+    The team labels of a fitted TeamAssigner, without the classifier. It can
+    be pickled, and deep-copied so that each stitching run starts from the
+    same labels (stitching rewrites labels along chains).
+    """
+
+    def __init__(self, track_teams, locked):
+        self.track_teams = dict(track_teams)
+        self.locked = set(locked)
+        self.fitted = True
+
+    get_team = TeamAssigner.get_team
+    propagate_chains = TeamAssigner.propagate_chains
+    summary = TeamAssigner.summary

@@ -1,0 +1,11 @@
+.venv/
+cv/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+clips/
+runs/
+assets/*.mp4
+assets/*.mov
+weights/last.pt
